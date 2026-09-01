@@ -107,6 +107,22 @@
       }),
       window.Torneio.carregarAba(id, cfg.planilha.abaJogos),
     ]).then(function (res) {
+      // Cabecalho torto (linhas coladas dentro da celula A1, por exemplo) faria
+      // todas as colunas virarem undefined e a pagina ficaria muda.
+      const colunas = res[1].length ? Object.keys(res[1][0]) : [];
+      const faltando = ['fase', 'jogador_a', 'jogador_b', 'placar'].filter(function (c) {
+        return colunas.indexOf(c) === -1;
+      });
+      if (faltando.length) {
+        throw new Error(
+          'a aba "' +
+            cfg.planilha.abaJogos +
+            '" esta sem as colunas ' +
+            faltando.join(', ') +
+            ' \u2014 a linha 1 precisa ser exatamente: fase, id, grupo, jogador_a, jogador_b, placar, data'
+        );
+      }
+
       // A planilha é a fonte da verdade: se a aba Grupos esvaziar, o estado
       // anterior tem que cair junto, senão a página mostra grupos fantasma.
       const gp = gruposDaPlanilha(res[0]);

@@ -55,14 +55,30 @@
     });
   }
 
-  /** Converte a primeira linha em cabeçalho e o resto em objetos. */
+  /** Colunas que o app entende, da mais especifica para a mais generica. */
+  const COLUNAS = ['jogador_a', 'jogador_b', 'jogador', 'fase', 'grupo', 'placar', 'data', 'id', 'nome'];
+
+  /**
+   * Colar varias linhas de TSV numa unica celula do Sheets gruda o cabecalho
+   * com as primeiras linhas de dados ("fase grupo grupo grupo"). Como o nome
+   * real e sempre o prefixo, casamos pelo prefixo conhecido mais longo.
+   */
+  function normalizarCabecalho(bruto) {
+    const limpo = String(bruto).trim().toLowerCase().replace(/\s+/g, '_');
+    let melhor = '';
+    COLUNAS.forEach(function (c) {
+      const casa = limpo === c || limpo.indexOf(c + '_') === 0;
+      if (casa && c.length > melhor.length) melhor = c;
+    });
+    return melhor || limpo;
+  }
+
+  /** Converte a primeira linha em cabecalho e o resto em objetos. */
   function csvParaObjetos(texto) {
     const linhas = parseCSV(texto);
     if (!linhas.length) return [];
 
-    const cabecalho = linhas[0].map(function (c) {
-      return String(c).trim().toLowerCase().replace(/\s+/g, '_');
-    });
+    const cabecalho = linhas[0].map(normalizarCabecalho);
 
     return linhas.slice(1).map(function (l) {
       const obj = {};
@@ -342,6 +358,7 @@
   window.Torneio = {
     parseCSV: parseCSV,
     csvParaObjetos: csvParaObjetos,
+    normalizarCabecalho: normalizarCabecalho,
     carregarAba: carregarAba,
     urlAba: urlAba,
     parsePlacar: parsePlacar,

@@ -92,5 +92,21 @@ ok('csv 2 linhas', linhas.length === 2, String(linhas.length));
 ok('csv aspas', linhas[0].placar === '6-4');
 ok('csv campo vazio', linhas[1].placar === '');
 
+// --- cabecalho colado numa unica celula (erro classico ao colar TSV no Sheets)
+const { csvParaObjetos, normalizarCabecalho } = w.Torneio;
+ok('cabecalho normal intacto', normalizarCabecalho('Jogador_A') === 'jogador_a');
+ok('cabecalho colado -> fase', normalizarCabecalho('fase grupo grupo grupo') === 'fase');
+ok('cabecalho colado -> jogador_a', normalizarCabecalho('jogador_a Japa Marcelo') === 'jogador_a');
+ok('cabecalho colado -> jogador_b', normalizarCabecalho('jogador_b Jean Murilo') === 'jogador_b');
+ok('cabecalho colado -> id', normalizarCabecalho('id GA-R1 GA-R1') === 'id');
+ok('coluna desconhecida preservada', normalizarCabecalho('observacao') === 'observacao');
+
+const csvQuebrado =
+  '"fase grupo grupo","id GA-R1 GA-R1","grupo A A","jogador_a Japa","jogador_b Jean","placar ","data "\n' +
+  '"grupo","GA-R3","A","Marcio","Murilo","6x3 6x1","26/08/2026"';
+const objs = csvParaObjetos(csvQuebrado);
+ok('linha lida apesar do cabecalho quebrado', objs[0].fase === 'grupo', JSON.stringify(objs[0]));
+ok('placar lido apesar do cabecalho quebrado', objs[0].placar === '6x3 6x1');
+
 console.log(falhas ? '\n' + falhas + ' FALHA(S)' : '\nTodos os testes passaram');
 process.exit(falhas ? 1 : 0);
