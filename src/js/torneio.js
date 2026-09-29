@@ -89,11 +89,13 @@
     });
   }
 
+  // headers=1: sem isso o gviz "adivinha" quantas linhas sao cabecalho e,
+  // quando as primeiras linhas tem placar vazio, funde varias delas na linha 1.
   function urlAba(idPlanilha, nomeAba) {
     return (
       'https://docs.google.com/spreadsheets/d/' +
       encodeURIComponent(idPlanilha) +
-      '/gviz/tq?tqx=out:csv&sheet=' +
+      '/gviz/tq?tqx=out:csv&headers=1&sheet=' +
       encodeURIComponent(nomeAba)
     );
   }
