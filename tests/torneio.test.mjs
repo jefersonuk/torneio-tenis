@@ -18,6 +18,12 @@ ok('placar 6x2 6x7 4x6', parsePlacar('6x2 6x7 4x6').vencedor === 'b');
 ok('placar vazio', parsePlacar('') === null);
 ok('placar 1-1 sets invalido', parsePlacar('6-4 3-6') === null);
 ok('games somados', parsePlacar('6-4 6-3').gamesA === 12 && parsePlacar('6-4 6-3').gamesB === 7);
+ok('W.O. duplo', parsePlacar('WO').wo && parsePlacar('W.O.').vencedor === null);
+ok('W.O. para jogador_b', parsePlacar('WO B').vencedor === 'b' && parsePlacar('wo a').vencedor === 'a');
+{
+  const t = classificar(['X', 'Y'], [{ a: 'X', b: 'Y', placar: parsePlacar('WO') }]);
+  ok('W.O. duplo conta jogo e derrota para os dois', t.every((l) => l.j === 1 && l.d === 1 && l.v === 0));
+}
 
 // --- confronto direto: A e B empatados em vitorias, B venceu o confronto
 const g = ['Ana', 'Bia', 'Cris', 'Dani'];

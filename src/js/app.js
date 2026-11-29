@@ -203,12 +203,15 @@
       setsB: p.setsA,
       gamesA: p.gamesB,
       gamesB: p.gamesA,
-      vencedor: p.vencedor === 'a' ? 'b' : 'a',
-      texto: p.sets
-        .map(function (s) {
-          return s[1] + '-' + s[0];
-        })
-        .join(' '),
+      vencedor: p.vencedor === 'a' ? 'b' : p.vencedor === 'b' ? 'a' : null,
+      wo: p.wo,
+      texto: p.wo
+        ? p.texto
+        : p.sets
+            .map(function (s) {
+              return s[1] + '-' + s[0];
+            })
+            .join(' '),
     };
   }
 
@@ -445,11 +448,13 @@
         linha.appendChild(
           el('span', {
             class: 'card-placar',
-            text: jogo.placar.sets
-              .map(function (s) {
-                return lado[0] === 'a' ? s[0] : s[1];
-              })
-              .join(' '),
+            text: jogo.placar.wo
+              ? 'W.O.'
+              : jogo.placar.sets
+                  .map(function (s) {
+                    return lado[0] === 'a' ? s[0] : s[1];
+                  })
+                  .join(' '),
           })
         );
       }

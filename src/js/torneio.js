@@ -117,6 +117,23 @@
   function parsePlacar(texto) {
     if (!texto) return null;
 
+    // "WO" = W.O. duplo (ninguém compareceu, derrota para os dois).
+    // "WO A" / "WO B" = vitória por W.O. de jogador_a / jogador_b.
+    const wo = String(texto).trim().toUpperCase().replace(/\./g, '').match(/^WO(?:\s*[-:]?\s*([AB]))?$/);
+    if (wo) {
+      const lado = wo[1] ? wo[1].toLowerCase() : null;
+      return {
+        sets: [],
+        setsA: 0,
+        setsB: 0,
+        gamesA: 0,
+        gamesB: 0,
+        vencedor: lado,
+        wo: true,
+        texto: 'W.O.',
+      };
+    }
+
     const sets = String(texto)
       .split(/[\s,;]+/)
       .map(function (p) {
@@ -207,9 +224,13 @@
       if (p.vencedor === 'a') {
         la.v++;
         lb.d++;
-      } else {
+      } else if (p.vencedor === 'b') {
         lb.v++;
         la.d++;
+      } else {
+        // W.O. duplo: o jogo conta como encerrado e derrota para os dois.
+        la.d++;
+        lb.d++;
       }
     });
 
@@ -253,7 +274,7 @@
           ((j.a === a.jogador && j.b === b.jogador) || (j.a === b.jogador && j.b === a.jogador))
         );
       });
-      if (!confronto) continue;
+      if (!confronto || !confronto.placar.vencedor) continue;
 
       const vencedor = confronto.placar.vencedor === 'a' ? confronto.a : confronto.b;
       if (vencedor === b.jogador) {
@@ -347,13 +368,13 @@
 
   function vencedorDe(chave, id) {
     const j = chave[id];
-    if (!j || !j.placar) return null;
+    if (!j || !j.placar || !j.placar.vencedor) return null;
     return j.placar.vencedor === 'a' ? j.a : j.b;
   }
 
   function perdedorDe(chave, id) {
     const j = chave[id];
-    if (!j || !j.placar) return null;
+    if (!j || !j.placar || !j.placar.vencedor) return null;
     return j.placar.vencedor === 'a' ? j.b : j.a;
   }
 
